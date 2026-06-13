@@ -1,0 +1,356 @@
+<!doctype html>
+< lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoomBridge</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <>
+    <div class="container">
+      <h1>🏫 RoomBridge</h1>
+      <p>Sistem Alokasi Ruangan Kuliah Otomatis</p>
+
+      <!-- Input Mata Kuliah -->
+      <div class="card">
+        <h2>Input Data Mata Kuliah</h2>
+
+        <input type="text" id="matkul" placeholder="Nama Mata Kuliah" />
+        <input type="number" id="jumlah" placeholder="Jumlah Mahasiswa" />
+        <input type="text" id="hari" placeholder="Hari (Senin, Selasa, dll)" />
+        <input type="text" id="jam" placeholder="Jam (08:00-10:00)" />
+        <button onclick="tambahMatkul()">Tambah Mata Kuliah</button>
+      </div>
+
+      <!-- Input Ruangan -->
+      <div class="card">
+        <h2>Input Data Ruangan</h2>
+
+        <input type="text" id="ruangan" placeholder="Nama Ruangan" />
+        <input type="number" id="kapasitas" placeholder="Kapasitas Ruangan" />
+        <button onclick="tambahRuangan()">Tambah Ruangan</button>
+      </div>
+
+      <div class="button-group">
+        <button onclick="alokasiRuangan()">Alokasi Otomatis</button>
+        <button onclick="resetData()">Reset Data</button>
+      </div>
+
+      <!-- Daftar Mata Kuliah -->
+      <div class="card">
+        <h2>Daftar Mata Kuliah</h2>
+        <table id="tabelMatkul">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Mata Kuliah</th>
+              <th>Mahasiswa</th>
+              <th>Hari</th>
+              <th>Jam</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Daftar Ruangan -->
+      <div class="card">
+        <h2>Daftar Ruangan</h2>
+        <table id="tabelRuangan">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Ruangan</th>
+              <th>Kapasitas</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Hasil Alokasi -->
+      <div class="card">
+        <h2>Hasil Alokasi Ruangan</h2>
+        <table id="tabelHasil">
+          <thead>
+            <tr>
+              <th>Mata Kuliah</th>
+              <th>Mahasiswa</th>
+              <th>Hari</th>
+              <th>Jam</th>
+              <th>Ruangan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <footer class="footer">
+      <strong>RoomBridge Kelompok 7</strong>
+      | David . Kartika . Syabillah . Khairul . Gala
+
+      * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+}
+
+.container {
+  width: 90%;
+  margin: 20px auto;
+}
+
+h1 {
+  text-align: center;
+  color: #2c3e50;
+}
+
+p {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 8px;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.card h2 {
+  margin-bottom: 10px;
+  color: #34495e;
+}
+
+input {
+  width: 23%;
+  padding: 8px;
+  margin: 5px;
+}
+
+button {
+  padding: 10px 15px;
+  margin: 5px;
+  border: none;
+  background: #3498db;
+  color: white;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+button:hover {
+  background: #2980b9;
+}
+
+.button-group {
+  text-align: center;
+  margin-top: 20px;
+}
+
+table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+table,
+th,
+td {
+  border: 1px solid #bbb;
+}
+
+th {
+  background: #3498db;
+  color: white;
+}
+
+th,
+td {
+  padding: 10px;
+  text-align: center;
+}
+
+.status-ok {
+  color: green;
+  font-weight: bold;
+}
+
+.status-gagal {
+  color: red;
+  font-weight: bold;
+}
+
+      // Mengambil data dari LocalStorage
+let daftarMatkul = JSON.parse(localStorage.getItem('matkul')) || [];
+let daftarRuangan = JSON.parse(localStorage.getItem('ruangan')) || [];
+
+// Simpan ke LocalStorage
+function simpanData() {
+  localStorage.setItem('matkul', JSON.stringify(daftarMatkul));
+  localStorage.setItem('ruangan', JSON.stringify(daftarRuangan));
+}
+
+// Menampilkan Data Mata Kuliah
+function tampilMatkul() {
+  const tbody = document.querySelector('#tabelMatkul tbody');
+  tbody.innerHTML = '';
+
+  daftarMatkul.forEach((item, index) => {
+    tbody.innerHTML += `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${item.nama}</td>
+            <td>${item.jumlah}</td>
+            <td>${item.hari}</td>
+            <td>${item.jam}</td>
+        </tr>
+        `;
+  });
+}
+
+// Menampilkan Data Ruangan
+function tampilRuangan() {
+  const tbody = document.querySelector('#tabelRuangan tbody');
+  tbody.innerHTML = '';
+
+  daftarRuangan.forEach((item, index) => {
+    tbody.innerHTML += `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${item.nama}</td>
+            <td>${item.kapasitas}</td>
+        </tr>
+        `;
+  });
+}
+
+// Tambah Mata Kuliah
+function tambahMatkul() {
+  let nama = document.getElementById('matkul').value;
+  let jumlah = document.getElementById('jumlah').value;
+  let hari = document.getElementById('hari').value;
+  let jam = document.getElementById('jam').value;
+
+  if (nama === '' || jumlah === '' || hari === '' || jam === '') {
+    alert('Semua data mata kuliah harus diisi!');
+    return;
+  }
+
+  daftarMatkul.push({
+    nama: nama,
+    jumlah: parseInt(jumlah),
+    hari: hari,
+    jam: jam,
+  });
+
+  simpanData();
+  tampilMatkul();
+
+  document.getElementById('matkul').value = '';
+  document.getElementById('jumlah').value = '';
+  document.getElementById('hari').value = '';
+  document.getElementById('jam').value = '';
+}
+
+// Tambah Ruangan
+function tambahRuangan() {
+  let nama = document.getElementById('ruangan').value;
+  let kapasitas = document.getElementById('kapasitas').value;
+
+  if (nama === '' || kapasitas === '') {
+    alert('Data ruangan harus diisi!');
+    return;
+  }
+
+  daftarRuangan.push({
+    nama: nama,
+    kapasitas: parseInt(kapasitas),
+  });
+
+  simpanData();
+  tampilRuangan();
+
+  document.getElementById('ruangan').value = '';
+  document.getElementById('kapasitas').value = '';
+}
+
+// Alokasi Ruangan Otomatis
+function alokasiRuangan() {
+  const tbody = document.querySelector('#tabelHasil tbody');
+  tbody.innerHTML = '';
+
+  // Urutkan ruangan berdasarkan kapasitas terkecil
+  daftarRuangan.sort((a, b) => a.kapasitas - b.kapasitas);
+
+  let jadwalTerpakai = {};
+
+  daftarMatkul.forEach((matkul) => {
+    let dapatRuangan = false;
+    let ruangDipilih = '-';
+
+    for (let ruang of daftarRuangan) {
+      let key = ruang.nama + '_' + matkul.hari + '_' + matkul.jam;
+
+      if (ruang.kapasitas >= matkul.jumlah && !jadwalTerpakai[key]) {
+        ruangDipilih = ruang.nama;
+        jadwalTerpakai[key] = true;
+        dapatRuangan = true;
+        break;
+      }
+    }
+
+    tbody.innerHTML += `
+        <tr>
+            <td>${matkul.nama}</td>
+            <td>${matkul.jumlah}</td>
+            <td>${matkul.hari}</td>
+            <td>${matkul.jam}</td>
+            <td>${ruangDipilih}</td>
+            <td class="${dapatRuangan ? 'status-ok' : 'status-gagal'}">
+                ${dapatRuangan ? 'Berhasil' : 'Belum Mendapat Ruangan'}
+            </td>
+        </tr>
+        `;
+  });
+
+  let gagal = document.querySelectorAll('.status-gagal');
+  if (gagal.length > 0) {
+    alert('⚠ Ada mata kuliah yang belum mendapatkan ruangan!');
+  } else {
+    alert('✅ Semua mata kuliah berhasil dialokasikan.');
+  }
+}
+
+// Reset Semua Data
+function resetData() {
+  if (confirm('Apakah Anda yakin ingin menghapus semua data?')) {
+    localStorage.removeItem('matkul');
+    localStorage.removeItem('ruangan');
+
+    daftarMatkul = [];
+    daftarRuangan = [];
+
+    document.querySelector('#tabelMatkul tbody').innerHTML = '';
+    document.querySelector('#tabelRuangan tbody').innerHTML = '';
+    document.querySelector('#tabelHasil tbody').innerHTML = '';
+
+    alert('Data berhasil direset.');
+  }
+}
+
+// Jalankan saat halaman dibuka
+tampilMatkul();
+tampilRuangan();
+    </footer>
+  </body>
+</html>
